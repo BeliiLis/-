@@ -1,0 +1,114 @@
+recipes.txt
+26
+Омлет
+3
+Яйцо | 2 | шт
+Молоко | 100 | мл
+Помидор | 2 | шт
+
+Утка по-пекински
+4
+Утка | 1 | шт
+Вода | 2 | л
+Мед | 3 | ст.л
+Соевый соус | 60 | мл
+
+Запеченный картофель
+3
+Картофель | 1 | кг
+Чеснок | 3 | зубч
+Сыр гауда | 100 | г
+
+Фахитос
+5
+Говядина | 500 | г
+Перец сладкий | 1 | шт
+Лаваш | 2 | шт
+Винный уксус | 1 | ст.л
+Помидор | 2 | шт
+Tusk-2.py
+40
+def get_shop_list_by_dishes(cook_book: dict, dishes: list, person_count: int) -> dict:
+    shop_list = {}
+    
+    for dish_name in dishes:
+        if dish_name not in cook_book:
+            raise ValueError(f"Блюдо '{dish_name}' отсутствует в книге рецептов")
+        
+        for ingredient in cook_book[dish_name]:
+            name = ingredient['ingredient_name']
+            
+            if name in shop_list:
+                shop_list[name]['количество'] += ingredient['количество'] * person_count
+            else:
+                shop_list[name] = {
+                    'единица': ingredient['единица'],
+                    'количество': ingredient['количество'] * person_count
+                }
+    
+    return shop_list
+
+
+if __name__ == "__main__":
+    cook_book = {
+        'Омлет': [
+            {'ingredient_name': 'Яйцо', 'количество': 2, 'единица': 'шт'},
+            {'ingredient_name': 'Молоко', 'количество': 100, 'единица': 'мл'},
+            {'ingredient_name': 'Помидор', 'количество': 2, 'единица': 'шт'}
+        ],
+        'Запеченный картофель': [
+            {'ingredient_name': 'Картофель', 'количество': 1, 'единица': 'кг'},
+            {'ingredient_name': 'Чеснок', 'количество': 3, 'единица': 'зубч'},
+            {'ingredient_name': 'Сыр гауда', 'количество': 100, 'единица': 'г'}
+        ]
+    }
+    
+    shop_list = get_shop_list_by_dishes(cook_book, ['Запеченный картофель', 'Омлет'], 2)
+    
+    print("Список покупок:")
+    for ingredient, details in sorted(shop_list.items()):
+        print(f"  '{ingredient}': {details}")
+Tisk-1.py
+42
+def read_cook_book(filename: str) -> dict:
+    cook_book = {}
+    
+    with open(filename, 'r', encoding='utf-8') as file:
+        while True:
+            # Читаем название блюда
+            dish_name = file.readline().strip()
+            if not dish_name:
+                break  # Конец файла
+            
+            # Читаем количество ингредиентов
+            ingredient_count = int(file.readline().strip())
+            
+            # Читаем ингредиенты
+            ingredients = []
+            for _ in range(ingredient_count):
+                ingredient_line = file.readline().strip()
+                parts = [part.strip() for part in ingredient_line.split('|')]
+                
+                ingredient = {
+                    'Ингредиент': parts[0],
+                    'Количество': int(parts[1]),
+                    'Единица': parts[2]
+                }
+                ingredients.append(ingredient)
+            
+            cook_book[dish_name] = ingredients
+            
+            # Пропускаем пустую строку между рецептами
+            file.readline()
+    
+    return cook_book
+
+if __name__ == "__main__":
+    cook_book = read_cook_book('recipes.txt')
+    print("cook_book = {")
+    for dish, ingredients in cook_book.items():
+        print(f"  '{dish}': [")
+        for ing in ingredients:
+            print(f"    {ing},")
+        print("  ],")
+    print("}")
